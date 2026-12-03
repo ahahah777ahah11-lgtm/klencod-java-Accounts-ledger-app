@@ -27,13 +27,17 @@ android {
   // and updating Android apps in AI Studio.
   signingConfigs {
     create("release") {
-      val releaseKeystorePath = providers.environmentVariable("RELEASE_KEYSTORE_PATH").orNull
+      val releaseKeystorePath = providers.environmentVariable("KEYSTORE_PATH").orNull
+        ?.takeIf { it.isNotBlank() } ?: providers.environmentVariable("RELEASE_KEYSTORE_PATH").orNull
         ?.takeIf { it.isNotBlank() }
-      val releaseStorePassword = providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").orNull
+      val releaseStorePassword = providers.environmentVariable("STORE_PASSWORD").orNull
+        ?.takeIf { it.isNotBlank() } ?: providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").orNull
         ?.takeIf { it.isNotBlank() }
-      val releaseKeyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
+      val releaseKeyAlias = providers.environmentVariable("KEY_ALIAS").orNull
+        ?.takeIf { it.isNotBlank() } ?: providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
         ?.takeIf { it.isNotBlank() }
-      val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
+      val releaseKeyPassword = providers.environmentVariable("KEY_PASSWORD").orNull
+        ?.takeIf { it.isNotBlank() } ?: providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
         ?.takeIf { it.isNotBlank() }
 
       val candidateFile = releaseKeystorePath?.let { file(it) }
@@ -95,11 +99,15 @@ android {
   }
 }
 
-val releaseKeystorePathForValidation = providers.environmentVariable("RELEASE_KEYSTORE_PATH").orNull
+val releaseKeystorePathForValidation = providers.environmentVariable("KEYSTORE_PATH").orNull
+  ?.takeIf { it.isNotBlank() } ?: providers.environmentVariable("RELEASE_KEYSTORE_PATH").orNull
   ?.takeIf { it.isNotBlank() }
-val hasReleaseStorePassword = !providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").orNull.isNullOrBlank()
-val hasReleaseKeyAlias = !providers.environmentVariable("RELEASE_KEY_ALIAS").orNull.isNullOrBlank()
-val hasReleaseKeyPassword = !providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull.isNullOrBlank()
+val hasReleaseStorePassword = !providers.environmentVariable("STORE_PASSWORD").orNull.isNullOrBlank() ||
+  !providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").orNull.isNullOrBlank()
+val hasReleaseKeyAlias = !providers.environmentVariable("KEY_ALIAS").orNull.isNullOrBlank() ||
+  !providers.environmentVariable("RELEASE_KEY_ALIAS").orNull.isNullOrBlank()
+val hasReleaseKeyPassword = !providers.environmentVariable("KEY_PASSWORD").orNull.isNullOrBlank() ||
+  !providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull.isNullOrBlank()
 
 tasks.matching {
   it.name in setOf("validateSigningRelease", "signingConfigWriterRelease", "packageRelease", "signReleaseBundle")
@@ -112,17 +120,16 @@ tasks.matching {
     val ksFile = ksPath?.let { file(it) }
     val missing = buildList {
       if (ksFile == null || !ksFile.exists() || ksFile.length() == 0L) {
-        add("RELEASE_KEYSTORE_BASE64 / RELEASE_KEYSTORE_PATH")
+        add("KEYSTORE_PATH / RELEASE_KEYSTORE_PATH")
       }
-      if (!hasStorePass) add("RELEASE_KEYSTORE_PASSWORD")
-      if (!hasAlias) add("RELEASE_KEY_ALIAS")
-      if (!hasKeyPass) add("RELEASE_KEY_PASSWORD")
+      if (!hasStorePass) add("STORE_PASSWORD / RELEASE_KEYSTORE_PASSWORD")
+      if (!hasAlias) add("KEY_ALIAS / RELEASE_KEY_ALIAS")
+      if (!hasKeyPass) add("KEY_PASSWORD / RELEASE_KEY_PASSWORD")
     }
     if (missing.isNotEmpty()) {
       throw GradleException(
         "Release signing credentials/keystore missing: ${missing.joinToString(", ")}. " +
-          "Provide all 4 GitHub Actions secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, " +
-          "RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD) to build a signed Release APK. " +
+          "Provide all signing credentials to build a signed Release APK. " +
           "Debug builds remain independent and unaffected."
       )
     }
