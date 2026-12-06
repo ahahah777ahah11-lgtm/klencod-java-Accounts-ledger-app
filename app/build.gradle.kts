@@ -93,7 +93,8 @@ android {
         "META-INF/LICENSE",
         "META-INF/LICENSE.txt",
         "META-INF/NOTICE",
-        "META-INF/NOTICE.txt"
+        "META-INF/NOTICE.txt",
+        "assets/com/tom_roush/fontbox/**"
       )
     }
   }
