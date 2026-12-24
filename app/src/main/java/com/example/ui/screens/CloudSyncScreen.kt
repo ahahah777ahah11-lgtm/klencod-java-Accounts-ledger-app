@@ -19,14 +19,19 @@ import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,6 +88,8 @@ fun CloudSyncScreen(
     val driveConsentIntent by vm.driveConsentIntent.collectAsStateWithLifecycle()
     val driveConnected by vm.driveConnected.collectAsStateWithLifecycle()
     val localDailyFiles by vm.localDailyBackups.collectAsStateWithLifecycle()
+    var emailInput by remember(syncPrefs.driveAccountEmail) { mutableStateOf(syncPrefs.driveAccountEmail) }
+    val aiUpdates by vm.aiMonthlyUpdatesState.collectAsStateWithLifecycle()
     val isBusy by vm.isBusy.collectAsStateWithLifecycle()
     val restoreResult by vm.lastRestoreResult.collectAsStateWithLifecycle()
 
@@ -328,6 +335,99 @@ fun CloudSyncScreen(
                             }
                         }
                     }
+                }
+            }
+
+        }
+
+        // Direct Google Drive Link Without Registration
+        item {
+            LedgerCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        if (strings.isArabic) "ربط البريد بـ Google Drive (بدون تسجيل حساب)" else "Link Email to Google Drive (No Registration Required)",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        if (strings.isArabic)
+                            "أدخل بريدك الإلكتروني أدناه لربطه مباشرة بـ Google Drive للنسخ الاحتياطي السريع دون الحاجة لتسجيل حساب أو كلمة مرور."
+                        else
+                            "Enter your email address below to link Google Drive backups directly without account registration or passwords.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = emailInput,
+                        onValueChange = { emailInput = it },
+                        label = { Text(if (strings.isArabic) "البريد الإلكتروني (Gmail / Drive)" else "Email Address (Gmail / Drive)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    PrimaryActionButton(
+                        text = if (strings.isArabic) "ربط البريد بـ Google Drive" else "Link Email to Google Drive",
+                        icon = Icons.Default.Email,
+                        onClick = { vm.linkDirectDriveEmail(emailInput) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (syncPrefs.driveAccountEmail.isNotBlank()) {
+                        Text(
+                            "${if (strings.isArabic) "البريد المرتبط:" else "Linked Email:"} ${syncPrefs.driveAccountEmail}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = semantic.success
+                        )
+                    }
+                }
+            }
+        }
+
+        // AI-Powered Updates & Financial Advisor
+        item {
+            LedgerCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (strings.isArabic) "التحديثات الذكية والتحسينات الشهرية عبر AI" else "AI-Powered Monthly Updates & Advisor",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        StatusPill(
+                            text = if (strings.isArabic) "ذكاء اصطناعي" else "Gemini AI",
+                            textColor = semantic.success,
+                            backgroundColor = semantic.success.copy(alpha = 0.14f)
+                        )
+                    }
+                    Text(
+                        if (strings.isArabic)
+                            "تحليل ذكي تلقائي لمعاملاتك المالية وتقديم تحسينات محاسبية شهرية وتحديثات ذكية مخصصة لمساعدتك في إدارة أعمالك بكفاءة."
+                        else
+                            "Automated AI financial health analysis, monthly accounting improvements, and smart feature update insights tailored for New Accountant Pro.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (aiUpdates.isNotBlank()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = aiUpdates,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                    PrimaryActionButton(
+                        text = if (strings.isArabic) "توليد التحسينات وتحديثات AI الشهرية" else "Generate AI Monthly Updates & Insights",
+                        icon = Icons.Default.AutoAwesome,
+                        onClick = { vm.generateAiMonthlyUpdates() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }

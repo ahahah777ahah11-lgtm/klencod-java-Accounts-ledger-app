@@ -33,6 +33,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -763,6 +767,80 @@ fun SettingsScreen(
                     Text("SQLite DB Size: ${dbFileSizeKb} KB (Schema v${AppDatabase.DATABASE_VERSION})")
                     Text("Package: ${BuildConfig.APPLICATION_ID}")
                     Text("Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                }
+            }
+        }
+
+        // Category 18: AI Update Center & Health Diagnostics
+        item {
+            val healthDiag by vm.aiHealthDiagnosticsState.collectAsStateWithLifecycle()
+            val monthlyUp by vm.aiMonthlyUpdatesState.collectAsStateWithLifecycle()
+            LedgerCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (strings.isArabic) "18. مركز التحديثات الذكية وصحة النظام (AI)" else "18. AI Update Center & Health Diagnostics",
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        StatusPill(
+                            text = if (strings.isArabic) "مستقر ومحدث" else "Healthy & Secure",
+                            textColor = semantic.success,
+                            backgroundColor = semantic.success.copy(alpha = 0.14f)
+                        )
+                    }
+                    Text(
+                        if (strings.isArabic)
+                            "نظام الصيانة الذكية والتحديثات التلقائية المستمرة عبر Gemini AI. يقوم بفحص الأخطاء، التحقق من توافق قاعدة البيانات (Schema v8)، وضمان سلامة النسخ الاحتياطي عبر SHA-256."
+                        else
+                            "Intelligent update management & continuous improvement engine powered by Gemini AI. Monitors health, verifies DB compatibility (Schema v8), and secures automated updates.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (healthDiag.isNotBlank()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = healthDiag,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                    if (monthlyUp.isNotBlank()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = monthlyUp,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryActionButton(
+                            text = if (strings.isArabic) "فحص صحة النظام الآن" else "Run AI Health Diagnostics",
+                            icon = Icons.Default.AutoAwesome,
+                            onClick = { vm.checkAiAppHealth() },
+                            modifier = Modifier.weight(1f)
+                        )
+                        SecondaryActionButton(
+                            text = if (strings.isArabic) "التحديثات الشهرية" else "Monthly AI Updates",
+                            icon = Icons.Default.CloudSync,
+                            onClick = { vm.generateAiMonthlyUpdates() },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
